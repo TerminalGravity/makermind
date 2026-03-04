@@ -9,6 +9,10 @@ export { default as ModelPreview } from './ModelPreview'
 export { default as MeasurementCalibration } from './MeasurementCalibration'
 export { default as PrinterSettings } from './PrinterSettings'
 
+// House Scan Mode
+export { default as HouseScan } from './HouseScan'
+export { default as AreaScanner } from './AreaScanner'
+
 // Demo Mode
 export { default as DemoMode } from './DemoMode'
 export { default as DemoRoomPicker } from './DemoRoomPicker'

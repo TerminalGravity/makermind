@@ -3,9 +3,10 @@
 interface LandingProps {
   onStart: () => void
   onDemo: () => void
+  onHouseScan: () => void
 }
 
-export default function Landing({ onStart, onDemo }: LandingProps) {
+export default function Landing({ onStart, onDemo, onHouseScan }: LandingProps) {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Hero */}
@@ -33,18 +34,26 @@ export default function Landing({ onStart, onDemo }: LandingProps) {
         {/* CTA Buttons */}
         <div className="flex flex-col gap-3 w-full max-w-xs">
           <button
-            onClick={onStart}
+            onClick={onHouseScan}
             className="w-full px-8 py-4 bg-maker-500 hover:bg-maker-400 rounded-2xl font-semibold
                        text-lg transition-all shadow-lg shadow-maker-500/30 
                        hover:shadow-maker-400/40 hover:scale-[1.02] active:scale-[0.98]"
           >
-            Start Scanning
+            🏠 Scan My House
+          </button>
+
+          <button
+            onClick={onStart}
+            className="w-full px-8 py-3 bg-gray-800 hover:bg-gray-700 rounded-2xl font-medium
+                       text-gray-300 transition-all border border-gray-700 hover:border-gray-600"
+          >
+            Quick Design (Single Area)
           </button>
           
           <button
             onClick={onDemo}
-            className="w-full px-8 py-3 bg-gray-800 hover:bg-gray-700 rounded-2xl font-medium
-                       text-gray-300 transition-all border border-gray-700 hover:border-gray-600
+            className="w-full px-8 py-3 bg-transparent hover:bg-gray-800/50 rounded-2xl font-medium
+                       text-gray-400 hover:text-gray-300 transition-all
                        flex items-center justify-center gap-2"
           >
             <span className="text-amber-400">▶</span>

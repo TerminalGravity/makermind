@@ -7,14 +7,24 @@ import MeasurementCalibration from '@/components/MeasurementCalibration'
 import ChatInterface from '@/components/ChatInterface'
 import ModelPreview from '@/components/ModelPreview'
 import DemoMode from '@/components/DemoMode'
+import HouseScan from '@/components/HouseScan'
+import AreaScanner from '@/components/AreaScanner'
+import type { ScannedArea, SpaceSuggestion } from '@/lib/suggestions'
 
-type AppState = 'landing' | 'demo' | 'calibrate' | 'capture' | 'chat' | 'preview'
+type AppState = 'landing' | 'demo' | 'house-scan' | 'area-scanner' | 'calibrate' | 'capture' | 'chat' | 'preview'
 
 export default function Home() {
   const [state, setState] = useState<AppState>('landing')
   const [capturedVideo, setCapturedVideo] = useState<Blob | null>(null)
   const [generatedModel, setGeneratedModel] = useState<string | null>(null)
   const [measurementScale, setMeasurementScale] = useState<number | null>(null)
+  
+  // House scan state
+  const [scannedAreas, setScannedAreas] = useState<ScannedArea[]>([])
+  const [selectedSuggestion, setSelectedSuggestion] = useState<{
+    area: ScannedArea
+    suggestion: SpaceSuggestion
+  } | null>(null)
 
   const handleStart = () => {
     setState('calibrate')
@@ -22,6 +32,10 @@ export default function Home() {
 
   const handleDemo = () => {
     setState('demo')
+  }
+
+  const handleHouseScan = () => {
+    setState('house-scan')
   }
 
   const handleExitDemo = () => {
@@ -52,11 +66,18 @@ export default function Home() {
     setCapturedVideo(null)
     setGeneratedModel(null)
     setMeasurementScale(null)
+    setSelectedSuggestion(null)
     setState('landing')
   }
 
   const handleBack = () => {
     switch (state) {
+      case 'house-scan':
+        setState('landing')
+        break
+      case 'area-scanner':
+        setState('house-scan')
+        break
       case 'calibrate':
         setState('landing')
         break
@@ -64,12 +85,33 @@ export default function Home() {
         setState('calibrate')
         break
       case 'chat':
-        setState('capture')
+        if (selectedSuggestion) {
+          setState('house-scan')
+          setSelectedSuggestion(null)
+        } else {
+          setState('capture')
+        }
         break
       case 'preview':
         setState('chat')
         break
     }
+  }
+
+  // House scan handlers
+  const handleScanNewArea = () => {
+    setState('area-scanner')
+  }
+
+  const handleAreaScanned = (area: ScannedArea) => {
+    setScannedAreas((prev) => [...prev, area])
+    setState('house-scan')
+  }
+
+  const handleSelectSuggestion = (area: ScannedArea, suggestion: SpaceSuggestion) => {
+    setSelectedSuggestion({ area, suggestion })
+    // Go directly to chat with the suggestion pre-loaded
+    setState('chat')
   }
 
   // Demo mode has its own layout
@@ -104,30 +146,51 @@ export default function Home() {
               onClick={handleReset}
               className="text-sm text-gray-500 hover:text-gray-300 transition-colors"
             >
-              Reset
+              Home
             </button>
           </div>
 
-          {/* Progress indicator */}
-          <div className="flex px-4 pb-2 gap-1">
-            {['calibrate', 'capture', 'chat', 'preview'].map((step, i) => (
-              <div
-                key={step}
-                className={`h-1 flex-1 rounded-full transition-colors ${
-                  ['calibrate', 'capture', 'chat', 'preview'].indexOf(state) >= i
-                    ? 'bg-maker-500'
-                    : 'bg-gray-700'
-                }`}
-              />
-            ))}
-          </div>
+          {/* Progress indicator - only for design flow */}
+          {['calibrate', 'capture', 'chat', 'preview'].includes(state) && (
+            <div className="flex px-4 pb-2 gap-1">
+              {['calibrate', 'capture', 'chat', 'preview'].map((step, i) => (
+                <div
+                  key={step}
+                  className={`h-1 flex-1 rounded-full transition-colors ${
+                    ['calibrate', 'capture', 'chat', 'preview'].indexOf(state) >= i
+                      ? 'bg-maker-500'
+                      : 'bg-gray-700'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </header>
       )}
 
       {/* Main Content */}
       <div className={state === 'landing' ? '' : 'px-4 py-6'}>
         {state === 'landing' && (
-          <Landing onStart={handleStart} onDemo={handleDemo} />
+          <Landing 
+            onStart={handleStart} 
+            onDemo={handleDemo} 
+            onHouseScan={handleHouseScan}
+          />
+        )}
+
+        {state === 'house-scan' && (
+          <HouseScan
+            areas={scannedAreas}
+            onScanNew={handleScanNewArea}
+            onSelectSuggestion={handleSelectSuggestion}
+          />
+        )}
+
+        {state === 'area-scanner' && (
+          <AreaScanner
+            onComplete={handleAreaScanned}
+            onCancel={() => setState('house-scan')}
+          />
         )}
 
         {state === 'calibrate' && (
@@ -154,11 +217,27 @@ export default function Home() {
           </div>
         )}
 
-        {state === 'chat' && capturedVideo && (
-          <ChatInterface
-            video={capturedVideo}
-            onModelGenerated={handleModelGenerated}
-          />
+        {state === 'chat' && (capturedVideo || selectedSuggestion) && (
+          <div>
+            {/* Show suggestion context if coming from house scan */}
+            {selectedSuggestion && (
+              <div className="bg-maker-500/10 border border-maker-500/30 rounded-xl p-4 mb-4">
+                <div className="flex items-start gap-3">
+                  <span className="text-2xl">💡</span>
+                  <div>
+                    <h3 className="font-medium">{selectedSuggestion.suggestion.title}</h3>
+                    <p className="text-sm text-gray-400 mt-1">
+                      For your {selectedSuggestion.area.name} • {selectedSuggestion.area.dimensions.width}×{selectedSuggestion.area.dimensions.depth}mm
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+            <ChatInterface
+              video={capturedVideo || new Blob()}
+              onModelGenerated={handleModelGenerated}
+            />
+          </div>
         )}
 
         {state === 'preview' && generatedModel && (
