@@ -6,8 +6,9 @@ import CameraCapture from '@/components/CameraCapture'
 import MeasurementCalibration from '@/components/MeasurementCalibration'
 import ChatInterface from '@/components/ChatInterface'
 import ModelPreview from '@/components/ModelPreview'
+import DemoMode from '@/components/DemoMode'
 
-type AppState = 'landing' | 'calibrate' | 'capture' | 'chat' | 'preview'
+type AppState = 'landing' | 'demo' | 'calibrate' | 'capture' | 'chat' | 'preview'
 
 export default function Home() {
   const [state, setState] = useState<AppState>('landing')
@@ -19,13 +20,21 @@ export default function Home() {
     setState('calibrate')
   }
 
+  const handleDemo = () => {
+    setState('demo')
+  }
+
+  const handleExitDemo = () => {
+    setState('landing')
+  }
+
   const handleCalibrated = (scale: number) => {
     setMeasurementScale(scale)
     setState('capture')
   }
 
   const handleSkipCalibration = () => {
-    setMeasurementScale(null) // AI estimation mode
+    setMeasurementScale(null)
     setState('capture')
   }
 
@@ -61,6 +70,11 @@ export default function Home() {
         setState('chat')
         break
     }
+  }
+
+  // Demo mode has its own layout
+  if (state === 'demo') {
+    return <DemoMode onExit={handleExitDemo} />
   }
 
   return (
@@ -113,7 +127,7 @@ export default function Home() {
       {/* Main Content */}
       <div className={state === 'landing' ? '' : 'px-4 py-6'}>
         {state === 'landing' && (
-          <Landing onStart={handleStart} />
+          <Landing onStart={handleStart} onDemo={handleDemo} />
         )}
 
         {state === 'calibrate' && (

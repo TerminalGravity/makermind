@@ -2,9 +2,10 @@
 
 interface LandingProps {
   onStart: () => void
+  onDemo: () => void
 }
 
-export default function Landing({ onStart }: LandingProps) {
+export default function Landing({ onStart, onDemo }: LandingProps) {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Hero */}
@@ -29,15 +30,27 @@ export default function Landing({ onStart }: LandingProps) {
           Scan your space. Design what fits. Print it.
         </p>
 
-        {/* CTA */}
-        <button
-          onClick={onStart}
-          className="px-8 py-4 bg-maker-500 hover:bg-maker-400 rounded-2xl font-semibold
-                     text-lg transition-all shadow-lg shadow-maker-500/30 
-                     hover:shadow-maker-400/40 hover:scale-[1.02] active:scale-[0.98]"
-        >
-          Start Scanning
-        </button>
+        {/* CTA Buttons */}
+        <div className="flex flex-col gap-3 w-full max-w-xs">
+          <button
+            onClick={onStart}
+            className="w-full px-8 py-4 bg-maker-500 hover:bg-maker-400 rounded-2xl font-semibold
+                       text-lg transition-all shadow-lg shadow-maker-500/30 
+                       hover:shadow-maker-400/40 hover:scale-[1.02] active:scale-[0.98]"
+          >
+            Start Scanning
+          </button>
+          
+          <button
+            onClick={onDemo}
+            className="w-full px-8 py-3 bg-gray-800 hover:bg-gray-700 rounded-2xl font-medium
+                       text-gray-300 transition-all border border-gray-700 hover:border-gray-600
+                       flex items-center justify-center gap-2"
+          >
+            <span className="text-amber-400">▶</span>
+            Try Interactive Demo
+          </button>
+        </div>
 
         {/* Subtext */}
         <p className="text-gray-500 text-sm mt-4">
