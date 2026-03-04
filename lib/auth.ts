@@ -5,7 +5,6 @@
  */
 
 import { supabase } from './supabase'
-import type { User } from './database.types'
 
 // ============================================================================
 // Auth Functions
@@ -15,7 +14,7 @@ export async function signInWithEmail(email: string) {
   const { data, error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: `${window.location.origin}/auth/callback`,
+      emailRedirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}/auth/callback`,
     },
   })
   
@@ -44,7 +43,7 @@ export async function getUser() {
 // Profile Functions
 // ============================================================================
 
-export async function getProfile(userId: string): Promise<User | null> {
+export async function getProfile(userId: string) {
   const { data, error } = await supabase
     .from('users')
     .select('*')
@@ -59,7 +58,7 @@ export async function getProfile(userId: string): Promise<User | null> {
   return data
 }
 
-export async function createProfile(userId: string, email: string | null): Promise<User | null> {
+export async function createProfile(userId: string, email: string | null) {
   const { data, error } = await supabase
     .from('users')
     .insert({
@@ -79,7 +78,7 @@ export async function createProfile(userId: string, email: string | null): Promi
   return data
 }
 
-export async function updateProfile(userId: string, updates: Partial<User>): Promise<User | null> {
+export async function updateProfile(userId: string, updates: Record<string, unknown>) {
   const { data, error } = await supabase
     .from('users')
     .update(updates)
@@ -123,16 +122,19 @@ export async function getUsageStats(userId: string) {
   
   if (!profile) return null
   
-  const limits = {
+  const limits: Record<string, number> = {
     free: 3,
-    maker: Infinity,
-    pro: Infinity,
+    maker: 999999,
+    pro: 999999,
   }
   
+  const tier = profile.tier as string
+  const used = profile.designs_this_month as number
+  
   return {
-    tier: profile.tier,
-    used: profile.designs_this_month,
-    limit: limits[profile.tier],
-    remaining: Math.max(0, limits[profile.tier] - profile.designs_this_month),
+    tier,
+    used,
+    limit: limits[tier] || 3,
+    remaining: Math.max(0, (limits[tier] || 3) - used),
   }
 }

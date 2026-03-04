@@ -5,13 +5,12 @@
  */
 
 import { supabase } from './supabase'
-import type { Design, Space } from './database.types'
 
 // ============================================================================
 // Spaces
 // ============================================================================
 
-export async function getSpaces(userId: string): Promise<Space[]> {
+export async function getSpaces(userId: string) {
   const { data, error } = await supabase
     .from('spaces')
     .select('*')
@@ -32,7 +31,7 @@ export async function createSpace(space: {
   description?: string
   dimensions?: { width: number; depth: number; height?: number }
   material?: string
-}): Promise<Space | null> {
+}) {
   const { data, error } = await supabase
     .from('spaces')
     .insert({
@@ -71,7 +70,7 @@ export async function deleteSpace(spaceId: string): Promise<boolean> {
 // Designs
 // ============================================================================
 
-export async function getDesigns(userId: string): Promise<Design[]> {
+export async function getDesigns(userId: string) {
   const { data, error } = await supabase
     .from('designs')
     .select('*')
@@ -86,7 +85,7 @@ export async function getDesigns(userId: string): Promise<Design[]> {
   return data
 }
 
-export async function getDesign(designId: string): Promise<Design | null> {
+export async function getDesign(designId: string) {
   const { data, error } = await supabase
     .from('designs')
     .select('*')
@@ -109,7 +108,7 @@ export async function createDesign(design: {
   parameters: Record<string, unknown>
   dimensions: { width: number; depth: number; height: number }
   printSettings?: Record<string, unknown>
-}): Promise<Design | null> {
+}) {
   const { data, error } = await supabase
     .from('designs')
     .insert({
@@ -135,8 +134,8 @@ export async function createDesign(design: {
 
 export async function updateDesign(
   designId: string, 
-  updates: Partial<Design>
-): Promise<Design | null> {
+  updates: Record<string, unknown>
+) {
   const { data, error } = await supabase
     .from('designs')
     .update(updates)
